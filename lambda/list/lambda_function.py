@@ -20,16 +20,23 @@ def lambda_handler(event, context):
         # DynamoDB操作
         table = get_dynamodb_table()
         
-        # GSIを使用してスキャン（作成日時順でソート可能）
-        if sort_key == 'created_at':
-            response = table.query(
-                IndexName='created_at-index',
-                KeyConditionExpression=Key('dummy').eq('all'),
-                ScanIndexForward=(sort_order == 'asc')
-            )
-            todos = response['Items']
-        else:
-            # 他のソートキーの場合は全体スキャン
+        # GSIを使用してクエリまたは全体スキャン
+        try:
+            if sort_key == 'created_at':
+                # GSIを使用してクエリ
+                response = table.query(
+                    IndexName='created_at-index',
+                    KeyConditionExpression=Key('dummy').eq('all'),
+                    ScanIndexForward=(sort_order == 'asc')
+                )
+                todos = response['Items']
+            else:
+                # 他のソートキーの場合は全体スキャン
+                response = table.scan()
+                todos = response['Items']
+        except Exception as query_error:
+            print(f"Query/Scan error: {str(query_error)}")
+            # GSIエラーの場合はフォールバックとして全体スキャン
             response = table.scan()
             todos = response['Items']
             
@@ -74,5 +81,7 @@ def lambda_handler(event, context):
         })
         
     except Exception as e:
-        print(f"Error: {str(e)}")
-        return create_error_response(500, 'INTERNAL_ERROR', 'Internal server error')
+        print(f"Lambda execution error: {str(e)}")
+        import traceback
+        print(f"Traceback: {traceback.format_exc()}")
+        return create_error_response(500, 'INTERNAL_ERROR', f'Internal server error: {str(e)}')
