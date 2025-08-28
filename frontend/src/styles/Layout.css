@@ -1,0 +1,34 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background-color: #fff;
+  border-bottom: 1px solid #e9ecef;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-title {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #007bff;
+}
+
+.main-content {
+  flex: 1;
+  background-color: #f8f9fa;
+}
+
+.footer {
+  background-color: #fff;
+  border-top: 1px solid #e9ecef;
+  padding: 16px 0;
+  text-align: center;
+  color: #6c757d;
+  font-size: 14px;
+}
